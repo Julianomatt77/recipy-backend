@@ -1,0 +1,108 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model Recette {
+  id                  Int               @id @default(autoincrement())
+  slug                String            @unique @db.VarChar(180)
+  titre               String            @db.VarChar(255)
+  description         String?           @db.Text
+  nbPersonnes         Int?              @map("nb_personnes")
+  tempsPreparationMin Int?              @map("temps_preparation_min")
+  tempsReposMin       Int?              @map("temps_repos_min")
+  tempsReposTexte     String?           @map("temps_repos_texte") @db.VarChar(255)
+  tempsCuissonMin     Int?              @map("temps_cuisson_min")
+  tempsCuissonTexte   String?           @map("temps_cuisson_texte") @db.VarChar(255)
+  temperatureFourC    Int?              @map("temperature_four_c")
+  thermostat          Int?
+  photo               String?           @db.VarChar(500)
+  sourceId            Int?              @map("source_id")
+  source              Source?           @relation(fields: [sourceId], references: [id], onDelete: SetNull)
+  categories          RecetteCategorie[]
+  ingredients         Ingredient[]
+  etapes              Etape[]
+  variantes           Variante[]
+  createdAt           DateTime          @default(now()) @map("created_at")
+  updatedAt           DateTime          @updatedAt @map("updated_at")
+
+  @@map("recettes")
+}
+
+model Ingredient {
+  id        Int      @id @default(autoincrement())
+  recetteId Int      @map("recette_id")
+  recette   Recette  @relation(fields: [recetteId], references: [id], onDelete: Cascade)
+  ordre     Int
+  section   String?  @db.VarChar(120)
+  quantite  Decimal? @db.Decimal(10, 2)
+  unite     String?  @db.VarChar(50)
+  nom       String   @db.VarChar(255)
+  texteBrut String   @map("texte_brut") @db.Text
+
+  @@index([recetteId])
+  @@map("recette_ingredients")
+}
+
+model Etape {
+  id          Int     @id @default(autoincrement())
+  recetteId   Int     @map("recette_id")
+  recette     Recette @relation(fields: [recetteId], references: [id], onDelete: Cascade)
+  ordre       Int
+  section     String? @db.VarChar(120)
+  instruction String  @db.Text
+
+  @@index([recetteId])
+  @@map("recette_etapes")
+}
+
+model Variante {
+  id        Int     @id @default(autoincrement())
+  recetteId Int     @map("recette_id")
+  recette   Recette @relation(fields: [recetteId], references: [id], onDelete: Cascade)
+  nom       String  @db.VarChar(120)
+  ajout     String  @db.Text
+
+  @@index([recetteId])
+  @@map("recette_variantes")
+}
+
+model Categorie {
+  id       Int               @id @default(autoincrement())
+  nom      String            @unique @db.VarChar(120)
+  recettes RecetteCategorie[]
+
+  @@map("categories")
+}
+
+model RecetteCategorie {
+  recetteId   Int       @map("recette_id")
+  categorieId Int       @map("categorie_id")
+  recette     Recette   @relation(fields: [recetteId], references: [id], onDelete: Cascade)
+  categorie   Categorie @relation(fields: [categorieId], references: [id], onDelete: Cascade)
+
+  @@id([recetteId, categorieId])
+  @@map("recette_categories")
+}
+
+enum SourceType {
+  SITE
+  LIVRE
+  AUTRE
+}
+
+model Source {
+  id       Int        @id @default(autoincrement())
+  type     SourceType
+  nom      String?    @db.VarChar(255)
+  url      String?    @db.VarChar(500)
+  page     Int?
+  credit   String?    @db.Text
+  recettes Recette[]
+
+  @@map("sources")
+}

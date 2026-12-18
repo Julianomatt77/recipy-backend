@@ -7,5 +7,8 @@ export default defineConfig({
     globals: true,
     root: './',
     include: ['**/*.e2e-spec.ts'],
+    exclude: ['**/node_modules/**', '**/dist/**', '**/.superpowers/**'],
+    globalSetup: ['./test/global-setup.ts'],
+    setupFiles: ['./test/setup-e2e.ts'],
   },
 });

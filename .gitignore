@@ -12,6 +12,10 @@
 # dependencies
 /node_modules
 
+# runtime and generated artifacts
+/uploads
+/src/generated/prisma
+
 # IDEs and editors
 /.idea
 .project
