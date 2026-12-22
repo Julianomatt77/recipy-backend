@@ -122,7 +122,11 @@ describe('Catégories et sources (e2e)', () => {
         where: { id: recette.id },
       });
       expect(recetteRestante).not.toBeNull();
-      expect(await prisma.recetteCategorie.findMany()).toEqual([]);
+      expect(
+        await prisma.recetteCategorie.findMany({
+          where: { deletedAt: null },
+        }),
+      ).toEqual([]);
 
       const categorieSupprimee = await prisma.categorie.findUnique({
         where: { id: categorie.body.id },

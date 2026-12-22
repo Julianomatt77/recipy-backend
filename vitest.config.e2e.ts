@@ -8,6 +8,8 @@ export default defineConfig({
     root: './',
     include: ['**/*.e2e-spec.ts'],
     exclude: ['**/node_modules/**', '**/dist/**', '**/.superpowers/**'],
+    // Base MySQL partagée entre specs : exécution séquentielle obligatoire.
+    fileParallelism: false,
     globalSetup: ['./test/global-setup.ts'],
     setupFiles: ['./test/setup-e2e.ts'],
   },

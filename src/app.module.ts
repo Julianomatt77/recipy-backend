@@ -5,6 +5,7 @@ import { AuthGuard } from './auth/auth.guard.js';
 import { CategoriesModule } from './categories/categories.module.js';
 import { PhotosModule } from './photos/photos.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
+import { RecettesModule } from './recettes/recettes.module.js';
 import { SourcesModule } from './sources/sources.module.js';
 
 @Module({
@@ -18,6 +19,7 @@ import { SourcesModule } from './sources/sources.module.js';
     CategoriesModule,
     SourcesModule,
     PhotosModule,
+    RecettesModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: AuthGuard }],
 })

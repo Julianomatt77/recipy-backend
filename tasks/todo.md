@@ -12,5 +12,5 @@ Contrainte : aucune action git par l'agent, seulement des suggestions de commits
 - [x] Task 4 — Module Sources + e2e
 - [x] Task 5 — Upload photos multipart + statique `/uploads` + e2e
 - [x] Task 6 — DTOs Recettes, validation, slug + tests
-- [ ] Task 7 — Module Recettes (service/mapper/controller) + e2e complètes
+- [x] Task 7 — Module Recettes (service/mapper/controller) + e2e complètes
 - [ ] Task 8 — Husky/lint-staged/scripts `check`/`typecheck`, vérifications finales, `SUIVI.md` et noms de commits

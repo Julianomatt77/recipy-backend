@@ -63,7 +63,10 @@ export class CategoriesService {
   async supprimer(id: number): Promise<void> {
     await this.verifierExistence(id);
     await this.prisma.$transaction([
-      this.prisma.recetteCategorie.deleteMany({ where: { categorieId: id } }),
+      this.prisma.recetteCategorie.updateMany({
+        where: { categorieId: id, deletedAt: null },
+        data: { deletedAt: new Date() },
+      }),
       this.prisma.categorie.update({
         where: { id },
         data: { deletedAt: new Date() },
