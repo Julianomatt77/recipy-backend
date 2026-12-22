@@ -1,0 +1,50 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
+import {
+  IsInt,
+  IsNotEmpty,
+  IsNumber,
+  IsString,
+  MaxLength,
+  Min,
+  ValidateIf,
+} from 'class-validator';
+
+export class IngredientDto {
+  @ApiPropertyOptional({ minimum: 1 })
+  @ValidateIf((_, value) => value !== undefined && value !== null)
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  ordre?: number | null;
+
+  @ApiPropertyOptional({ nullable: true, maxLength: 120 })
+  @ValidateIf((_, value) => value !== undefined && value !== null)
+  @IsString()
+  @MaxLength(120)
+  section?: string | null;
+
+  @ApiPropertyOptional({ nullable: true, minimum: 0 })
+  @ValidateIf((_, value) => value !== undefined && value !== null)
+  @Type(() => Number)
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  quantite?: number | null;
+
+  @ApiPropertyOptional({ nullable: true, maxLength: 50 })
+  @ValidateIf((_, value) => value !== undefined && value !== null)
+  @IsString()
+  @MaxLength(50)
+  unite?: string | null;
+
+  @ApiProperty({ maxLength: 255 })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(255)
+  nom: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  texteBrut: string;
+}
