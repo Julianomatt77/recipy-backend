@@ -29,6 +29,7 @@ model Recette {
   variantes           Variante[]
   createdAt           DateTime          @default(now()) @map("created_at")
   updatedAt           DateTime          @updatedAt @map("updated_at")
+  deletedAt           DateTime?         @map("deleted_at")
 
   @@map("recettes")
 }
@@ -43,6 +44,7 @@ model Ingredient {
   unite     String?  @db.VarChar(50)
   nom       String   @db.VarChar(255)
   texteBrut String   @map("texte_brut") @db.Text
+  deletedAt DateTime? @map("deleted_at")
 
   @@index([recetteId])
   @@map("recette_ingredients")
@@ -55,6 +57,7 @@ model Etape {
   ordre       Int
   section     String? @db.VarChar(120)
   instruction String  @db.Text
+  deletedAt   DateTime? @map("deleted_at")
 
   @@index([recetteId])
   @@map("recette_etapes")
@@ -66,6 +69,7 @@ model Variante {
   recette   Recette @relation(fields: [recetteId], references: [id], onDelete: Cascade)
   nom       String  @db.VarChar(120)
   ajout     String  @db.Text
+  deletedAt DateTime? @map("deleted_at")
 
   @@index([recetteId])
   @@map("recette_variantes")
@@ -85,6 +89,7 @@ model RecetteCategorie {
   categorieId Int       @map("categorie_id")
   recette     Recette   @relation(fields: [recetteId], references: [id], onDelete: Cascade)
   categorie   Categorie @relation(fields: [categorieId], references: [id], onDelete: Cascade)
+  deletedAt   DateTime? @map("deleted_at")
 
   @@id([recetteId, categorieId])
   @@map("recette_categories")
