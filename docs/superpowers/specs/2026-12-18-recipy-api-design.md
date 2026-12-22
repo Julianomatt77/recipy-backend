@@ -18,6 +18,10 @@ Construire dans `recipy-backend` (NestJS 12, TypeScript 6, ESM, Vitest) une API 
 - Hook Husky `pre-commit` : `npx lint-staged && npm run check && npm run typecheck`.
 - Suivi complet dans `SUIVI.md` ; aucune action git de commit/push/branche par l'agent.
 
+## Règle transversale : soft delete
+
+Tous les `DELETE` du projet sont des suppressions logiques : la ligne reste en base avec une colonne `deletedAt` (`deleted_at`) renseignée à la date de suppression. Les lectures (`GET`, relations, recherches) excluent les lignes supprimées. Les références vers une entité supprimée sont nettoyées explicitement (ex. `recette_categories` supprimées, `recette.sourceId` mis à `null`).
+
 ## Non-objectifs
 
 - Pas de login/inscription/refresh token dans recipy-backend : l'annuaire reste la seule source d'authentification.

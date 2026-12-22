@@ -97,13 +97,14 @@ enum SourceType {
 }
 
 model Source {
-  id       Int        @id @default(autoincrement())
-  type     SourceType
-  nom      String?    @db.VarChar(255)
-  url      String?    @db.VarChar(500)
-  page     Int?
-  credit   String?    @db.Text
-  recettes Recette[]
+  id        Int        @id @default(autoincrement())
+  type      SourceType
+  nom       String?    @db.VarChar(255)
+  url       String?    @db.VarChar(500)
+  page      Int?
+  credit    String?    @db.Text
+  deletedAt DateTime?  @map("deleted_at")
+  recettes  Recette[]
 
   @@map("sources")
 }

@@ -141,4 +141,124 @@ describe('Catégories et sources (e2e)', () => {
       await request(app.getHttpServer()).get('/categories').expect(401);
     });
   });
+
+  describe('Sources', () => {
+    const sourceValide = {
+      type: 'SITE',
+      nom: 'Exemple',
+      url: 'https://exemple.fr/recette',
+      page: 2,
+      credit: 'Auteur',
+    };
+
+    it('crée, liste, affiche, modifie et supprime une source', async () => {
+      const creation = await request(app.getHttpServer())
+        .post('/sources')
+        .set(entetesAuth())
+        .send(sourceValide)
+        .expect(201);
+      expect(creation.body).toEqual({
+        id: expect.any(Number),
+        ...sourceValide,
+      });
+
+      const liste = await request(app.getHttpServer())
+        .get('/sources')
+        .set(entetesAuth())
+        .expect(200);
+      expect(liste.body).toContainEqual(creation.body);
+
+      const detail = await request(app.getHttpServer())
+        .get(`/sources/${creation.body.id}`)
+        .set(entetesAuth())
+        .expect(200);
+      expect(detail.body).toEqual(creation.body);
+
+      const modification = await request(app.getHttpServer())
+        .patch(`/sources/${creation.body.id}`)
+        .set(entetesAuth())
+        .send({ url: null, nom: 'Autre' })
+        .expect(200);
+      expect(modification.body).toEqual({
+        ...creation.body,
+        url: null,
+        nom: 'Autre',
+      });
+
+      await request(app.getHttpServer())
+        .delete(`/sources/${creation.body.id}`)
+        .set(entetesAuth())
+        .expect(204);
+
+      await request(app.getHttpServer())
+        .get(`/sources/${creation.body.id}`)
+        .set(entetesAuth())
+        .expect(404);
+    });
+
+    it('valide type, url et type nullable', async () => {
+      await request(app.getHttpServer())
+        .post('/sources')
+        .set(entetesAuth())
+        .send({ type: 'INCONNU' })
+        .expect(400);
+
+      await request(app.getHttpServer())
+        .post('/sources')
+        .set(entetesAuth())
+        .send({ type: 'SITE', url: 'pas-une-url' })
+        .expect(400);
+
+      const creation = await request(app.getHttpServer())
+        .post('/sources')
+        .set(entetesAuth())
+        .send({ type: 'SITE' })
+        .expect(201);
+
+      await request(app.getHttpServer())
+        .patch(`/sources/${creation.body.id}`)
+        .set(entetesAuth())
+        .send({ type: null })
+        .expect(400);
+
+      await request(app.getHttpServer())
+        .patch('/sources/99999')
+        .set(entetesAuth())
+        .send({ nom: 'Inconnue' })
+        .expect(404);
+    });
+
+    it('supprime logiquement la source et détache les recettes', async () => {
+      const source = await request(app.getHttpServer())
+        .post('/sources')
+        .set(entetesAuth())
+        .send(sourceValide)
+        .expect(201);
+
+      const recette = await prisma.recette.create({
+        data: {
+          slug: 'recette-source',
+          titre: 'Recette source',
+          sourceId: source.body.id,
+        },
+      });
+
+      await request(app.getHttpServer())
+        .delete(`/sources/${source.body.id}`)
+        .set(entetesAuth())
+        .expect(204);
+
+      const recetteRelue = await prisma.recette.findUnique({
+        where: { id: recette.id },
+      });
+      expect(recetteRelue).not.toBeNull();
+      expect(recetteRelue?.sourceId).toBeNull();
+
+      const sourceSupprimee = await prisma.source.findUnique({
+        where: { id: source.body.id },
+      });
+      expect(sourceSupprimee).not.toBeNull();
+      expect(sourceSupprimee?.deletedAt).toBeInstanceOf(Date);
+    });
+  });
 });
