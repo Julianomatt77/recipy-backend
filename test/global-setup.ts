@@ -15,6 +15,7 @@ export default async function globalSetup(): Promise<void> {
     port: url.port ? Number(url.port) : 3306,
     user: decodeURIComponent(url.username),
     password: decodeURIComponent(url.password),
+    allowPublicKeyRetrieval: true,
   });
   try {
     await connexion.query(
