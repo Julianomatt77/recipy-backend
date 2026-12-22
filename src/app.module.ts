@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { AuthGuard } from './auth/auth.guard.js';
+import { CategoriesModule } from './categories/categories.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 
 @Module({
@@ -12,6 +13,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
       ignoreEnvFile: process.env.NODE_ENV === 'test',
     }),
     PrismaModule,
+    CategoriesModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: AuthGuard }],
 })

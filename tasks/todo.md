@@ -8,7 +8,7 @@ Contrainte : aucune action git par l'agent, seulement des suggestions de commits
 
 - [x] Task 1 — Dépendances, `prisma.config.ts`, schéma Prisma, migration `init` sur `recipy`
 - [x] Task 2 — `PrismaService`, `AuthGuard`, `app.setup.ts` (CORS/ValidationPipe/statique/Swagger), setup e2e `recipy_test`
-- [ ] Task 3 — Module Catégories + e2e
+- [x] Task 3 — Module Catégories + e2e
 - [ ] Task 4 — Module Sources + e2e
 - [ ] Task 5 — Upload photos multipart + statique `/uploads` + e2e
 - [ ] Task 6 — DTOs Recettes, validation, slug + tests

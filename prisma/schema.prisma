@@ -72,9 +72,10 @@ model Variante {
 }
 
 model Categorie {
-  id       Int               @id @default(autoincrement())
-  nom      String            @unique @db.VarChar(120)
-  recettes RecetteCategorie[]
+  id        Int                @id @default(autoincrement())
+  nom       String             @unique @db.VarChar(120)
+  deletedAt DateTime?          @map("deleted_at")
+  recettes  RecetteCategorie[]
 
   @@map("categories")
 }
