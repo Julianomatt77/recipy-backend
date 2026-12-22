@@ -1,0 +1,30 @@
+services:
+
+  back:
+    image: node:24
+    working_dir: /app
+    volumes:
+      - ~/www/recipy/recipy-backend:/app
+      - recipy_node_modules:/app/node_modules
+    ports:
+      - "3000:3000"
+    environment:
+      - CHOKIDAR_USEPOLLING=true
+      - DATABASE_URL=mysql://root_docker:yolo@192.168.1.140:3306/recipy?serverVersion=8&charset=utf8mb4
+      - ANNUAIRE_URL=http://annuaire:8001
+    command: sh -c "npm install || true && npm run start:dev"
+
+  annuaire:
+    build: ~/docker-images/php85
+    working_dir: /app
+    volumes:
+      - ~/www/annuaire:/app
+    ports:
+      - "8001:8001"
+    command: symfony serve --no-tls --allow-http --port=8001 --listen-ip=0.0.0.0
+    environment:
+      - DATABASE_URL=mysql://root_docker:yolo@192.168.1.140:3306/annuaire_dev?serverVersion=8&charset=utf8mb4
+
+
+volumes:
+  recipy_node_modules:
