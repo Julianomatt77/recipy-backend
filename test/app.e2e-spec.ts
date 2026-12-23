@@ -31,6 +31,24 @@ describe('Application (e2e)', () => {
       .get('/docs-json')
       .expect(200);
     expect(document.body.info.title).toBe('Recipy API');
+
+    const schemas = document.body.components.schemas;
+    expect(schemas.RecetteDetailDto.properties.tempsReposMin).toMatchObject({
+      type: 'number',
+      nullable: true,
+    });
+    expect(schemas.RecetteDetailDto.properties.tempsReposTexte).toMatchObject({
+      type: 'string',
+      nullable: true,
+    });
+    expect(schemas.IngredientReponseDto.properties.quantite).toMatchObject({
+      type: 'number',
+      nullable: true,
+    });
+    expect(schemas.SourceResponseDto.properties.nom).toMatchObject({
+      type: 'string',
+      nullable: true,
+    });
   });
 
   it('répond au preflight CORS sans JWT', async () => {

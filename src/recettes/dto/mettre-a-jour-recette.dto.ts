@@ -36,58 +36,63 @@ export class MettreAJourRecetteDto {
   @MaxLength(180)
   slug?: string;
 
-  @ApiPropertyOptional({ nullable: true })
+  @ApiPropertyOptional({ type: String, nullable: true })
   @ValidateIf(estPresentEtNonNull)
   @IsString()
   description?: string | null;
 
-  @ApiPropertyOptional({ nullable: true, minimum: 1 })
+  @ApiPropertyOptional({ type: Number, nullable: true, minimum: 1 })
   @ValidateIf(estPresentEtNonNull)
   @Type(() => Number)
   @IsInt()
   @Min(1)
   nbPersonnes?: number | null;
 
-  @ApiPropertyOptional({ nullable: true, minimum: 0 })
+  @ApiPropertyOptional({ type: Number, nullable: true, minimum: 0 })
   @ValidateIf(estPresentEtNonNull)
   @Type(() => Number)
   @IsInt()
   @Min(0)
   tempsPreparationMin?: number | null;
 
-  @ApiPropertyOptional({ nullable: true, minimum: 0 })
+  @ApiPropertyOptional({ type: Number, nullable: true, minimum: 0 })
   @ValidateIf(estPresentEtNonNull)
   @Type(() => Number)
   @IsInt()
   @Min(0)
   tempsReposMin?: number | null;
 
-  @ApiPropertyOptional({ nullable: true, maxLength: 255 })
+  @ApiPropertyOptional({ type: String, nullable: true, maxLength: 255 })
   @ValidateIf(estPresentEtNonNull)
   @IsString()
   @MaxLength(255)
   tempsReposTexte?: string | null;
 
-  @ApiPropertyOptional({ nullable: true, minimum: 0 })
+  @ApiPropertyOptional({ type: Number, nullable: true, minimum: 0 })
   @ValidateIf(estPresentEtNonNull)
   @Type(() => Number)
   @IsInt()
   @Min(0)
   tempsCuissonMin?: number | null;
 
-  @ApiPropertyOptional({ nullable: true, maxLength: 255 })
+  @ApiPropertyOptional({ type: String, nullable: true, maxLength: 255 })
   @ValidateIf(estPresentEtNonNull)
   @IsString()
   @MaxLength(255)
   tempsCuissonTexte?: string | null;
 
-  @ApiPropertyOptional({ nullable: true })
+  @ApiPropertyOptional({ type: Number, nullable: true })
   @ValidateIf(estPresentEtNonNull)
   @Type(() => Number)
   @IsInt()
   temperatureFourC?: number | null;
 
-  @ApiPropertyOptional({ nullable: true, minimum: 1, maximum: 10 })
+  @ApiPropertyOptional({
+    type: Number,
+    nullable: true,
+    minimum: 1,
+    maximum: 10,
+  })
   @ValidateIf(estPresentEtNonNull)
   @Type(() => Number)
   @IsInt()
@@ -95,14 +100,18 @@ export class MettreAJourRecetteDto {
   @Max(10)
   thermostat?: number | null;
 
-  @ApiPropertyOptional({ nullable: true, example: '/uploads/photo.jpg' })
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    example: '/uploads/photo.jpg',
+  })
   @ValidateIf(estPresentEtNonNull)
   @IsString()
   @Matches(/^\/uploads\/[A-Za-z0-9._-]+$/)
   @MaxLength(500)
   photo?: string | null;
 
-  @ApiPropertyOptional({ nullable: true, minimum: 1 })
+  @ApiPropertyOptional({ type: Number, nullable: true, minimum: 1 })
   @ValidateIf(estPresentEtNonNull)
   @Type(() => Number)
   @IsInt()

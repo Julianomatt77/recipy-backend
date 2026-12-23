@@ -25,6 +25,5 @@ services:
     environment:
       - DATABASE_URL=mysql://root_docker:yolo@192.168.1.140:3306/annuaire_dev?serverVersion=8&charset=utf8mb4
 
-
 volumes:
   recipy_node_modules:

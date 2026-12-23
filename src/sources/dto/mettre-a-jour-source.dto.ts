@@ -17,26 +17,30 @@ export class MettreAJourSourceDto {
   @IsEnum(SourceType)
   type?: SourceType;
 
-  @ApiPropertyOptional({ nullable: true, maxLength: 255 })
+  @ApiPropertyOptional({ type: String, nullable: true, maxLength: 255 })
   @ValidateIf((_, value) => value !== undefined && value !== null)
   @IsString()
   @MaxLength(255)
   nom?: string | null;
 
-  @ApiPropertyOptional({ nullable: true, example: 'https://exemple.fr/recette' })
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    example: 'https://exemple.fr/recette',
+  })
   @ValidateIf((_, value) => value !== undefined && value !== null)
   @IsUrl()
   @MaxLength(500)
   url?: string | null;
 
-  @ApiPropertyOptional({ nullable: true, minimum: 0 })
+  @ApiPropertyOptional({ type: Number, nullable: true, minimum: 0 })
   @ValidateIf((_, value) => value !== undefined && value !== null)
   @Type(() => Number)
   @IsInt()
   @Min(0)
   page?: number | null;
 
-  @ApiPropertyOptional({ nullable: true })
+  @ApiPropertyOptional({ type: String, nullable: true })
   @ValidateIf((_, value) => value !== undefined && value !== null)
   @IsString()
   credit?: string | null;
