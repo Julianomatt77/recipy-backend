@@ -138,7 +138,7 @@ export class RecettesService {
               section: x.section ?? null,
               quantite: x.quantite ?? null,
               unite: x.unite ?? null,
-              texteBrut: x.texteBrut,
+              texteBrut: x.texteBrut ?? null,
             })),
           },
           etapes: {
@@ -229,7 +229,7 @@ export class RecettesService {
                 section: x.section ?? null,
                 quantite: x.quantite ?? null,
                 unite: x.unite ?? null,
-                texteBrut: x.texteBrut,
+                texteBrut: x.texteBrut ?? null,
               })),
             });
           }

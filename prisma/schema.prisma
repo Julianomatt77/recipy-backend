@@ -53,7 +53,7 @@ model RecetteIngredient {
   section      String?    @db.VarChar(120)
   quantite     Decimal?   @db.Decimal(10, 2)
   unite        String?    @db.VarChar(50)
-  texteBrut    String     @map("texte_brut") @db.Text
+  texteBrut    String?    @map("texte_brut") @db.Text
   deletedAt    DateTime?  @map("deleted_at")
 
   @@index([recetteId])

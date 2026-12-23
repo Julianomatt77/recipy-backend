@@ -24,8 +24,8 @@ export class IngredientReponseDto {
   @ApiProperty()
   nom: string;
 
-  @ApiProperty()
-  texteBrut: string;
+  @ApiProperty({ type: String, nullable: true })
+  texteBrut: string | null;
 }
 
 export class EtapeReponseDto {

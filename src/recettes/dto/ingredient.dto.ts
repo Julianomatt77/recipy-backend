@@ -2,7 +2,6 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
   IsInt,
-  IsNotEmpty,
   IsNumber,
   IsString,
   MaxLength,
@@ -43,8 +42,8 @@ export class IngredientDto {
   @Min(1)
   ingredientId: number;
 
-  @ApiProperty()
+  @ApiPropertyOptional({ type: String, nullable: true })
+  @ValidateIf((_, value) => value !== undefined && value !== null)
   @IsString()
-  @IsNotEmpty()
-  texteBrut: string;
+  texteBrut?: string | null;
 }

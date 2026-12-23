@@ -76,6 +76,28 @@ describe('DTOs Recettes', () => {
         valider(
           {
             titre: 'Tarte',
+            ingredients: [{ ingredientId: 1, quantite: 2 }],
+          },
+          CreerRecetteDto,
+        ),
+      ).resolves.toMatchObject({
+        ingredients: [{ ingredientId: 1, quantite: 2 }],
+      });
+      await expect(
+        valider(
+          {
+            titre: 'Tarte',
+            ingredients: [{ ingredientId: 1, texteBrut: null }],
+          },
+          CreerRecetteDto,
+        ),
+      ).resolves.toMatchObject({
+        ingredients: [{ ingredientId: 1, texteBrut: null }],
+      });
+      await expect(
+        valider(
+          {
+            titre: 'Tarte',
             ingredients: [{ ingredientId: 1, texteBrut: '1 pincée' }],
           },
           CreerRecetteDto,
