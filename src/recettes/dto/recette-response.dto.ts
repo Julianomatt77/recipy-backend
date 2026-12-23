@@ -7,6 +7,9 @@ export class IngredientReponseDto {
   id: number;
 
   @ApiProperty()
+  ingredientId: number;
+
+  @ApiProperty()
   ordre: number;
 
   @ApiProperty({ type: String, nullable: true })

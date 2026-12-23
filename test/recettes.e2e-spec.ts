@@ -38,6 +38,15 @@ describe('Recettes (e2e)', () => {
     return reponse.body as { id: number; nom: string };
   }
 
+  async function creerIngredient(nom: string) {
+    const reponse = await request(app.getHttpServer())
+      .post('/ingredients')
+      .set(entetesAuth())
+      .send({ nom })
+      .expect(201);
+    return reponse.body as { id: number; nom: string };
+  }
+
   async function creerSource() {
     const reponse = await request(app.getHttpServer())
       .post('/sources')
@@ -87,7 +96,7 @@ describe('Recettes (e2e)', () => {
       .set(entetesAuth())
       .send({
         titre: 'Tarte',
-        ingredients: [{ nom: 'Sel', texteBrut: '1 pincée', quantite: -1 }],
+        ingredients: [{ ingredientId: 1, texteBrut: '1 pincée', quantite: -1 }],
       })
       .expect(400);
   });
@@ -95,6 +104,8 @@ describe('Recettes (e2e)', () => {
   it('crée une recette complète avec collections et références', async () => {
     const categorie1 = await creerCategorie('Desserts');
     const categorie2 = await creerCategorie('Pâtisserie');
+    const farine = await creerIngredient('Farine');
+    const sel = await creerIngredient('Sel');
     const source = await creerSource();
 
     const reponse = await request(app.getHttpServer())
@@ -113,8 +124,13 @@ describe('Recettes (e2e)', () => {
         sourceId: source.id,
         categorieIds: [categorie2.id, categorie1.id],
         ingredients: [
-          { nom: 'Farine', texteBrut: '200 g de farine', quantite: 200, unite: 'g' },
-          { nom: 'Sel', texteBrut: '1 pincée' },
+          {
+            ingredientId: farine.id,
+            texteBrut: '200 g de farine',
+            quantite: 200,
+            unite: 'g',
+          },
+          { ingredientId: sel.id, texteBrut: '1 pincée' },
         ],
         etapes: [
           { instruction: 'Mélanger' },
@@ -124,19 +140,26 @@ describe('Recettes (e2e)', () => {
       })
       .expect(201);
 
-    expect(reponse.body.ingredients.map((x: { ordre: number }) => x.ordre)).toEqual([
-      1, 2,
-    ]);
-    expect(reponse.body.ingredients[0].quantite).toBe(200);
-    expect(reponse.body.etapes.map((x: { instruction: string }) => x.instruction)).toEqual([
-      'Mélanger',
-      'Cuire',
-    ]);
-    expect(reponse.body.variantes).toHaveLength(1);
-    expect(reponse.body.source).toMatchObject({ id: source.id, nom: 'Exemple' });
     expect(
-      reponse.body.categories.map((x: { nom: string }) => x.nom),
-    ).toEqual(['Desserts', 'Pâtisserie']);
+      reponse.body.ingredients.map((x: { ordre: number }) => x.ordre),
+    ).toEqual([1, 2]);
+    expect(reponse.body.ingredients[0]).toMatchObject({
+      ingredientId: farine.id,
+      nom: 'Farine',
+      quantite: 200,
+    });
+    expect(
+      reponse.body.etapes.map((x: { instruction: string }) => x.instruction),
+    ).toEqual(['Mélanger', 'Cuire']);
+    expect(reponse.body.variantes).toHaveLength(1);
+    expect(reponse.body.source).toMatchObject({
+      id: source.id,
+      nom: 'Exemple',
+    });
+    expect(reponse.body.categories.map((x: { nom: string }) => x.nom)).toEqual([
+      'Desserts',
+      'Pâtisserie',
+    ]);
 
     await request(app.getHttpServer())
       .post('/recettes')
@@ -157,6 +180,14 @@ describe('Recettes (e2e)', () => {
       .post('/recettes')
       .set(entetesAuth())
       .send({ titre: 'Autre', categorieIds: [99999] })
+      .expect(400);
+    await request(app.getHttpServer())
+      .post('/recettes')
+      .set(entetesAuth())
+      .send({
+        titre: 'Autre',
+        ingredients: [{ ingredientId: 99999, texteBrut: 'Inconnu' }],
+      })
       .expect(400);
   });
 
@@ -192,6 +223,8 @@ describe('Recettes (e2e)', () => {
   it('liste, filtre par catégorie, recherche et pagine', async () => {
     const categorie1 = await creerCategorie('Chocolat');
     const categorie2 = await creerCategorie('Tartes');
+    const farine = await creerIngredient('farine');
+    const chocolatNoir = await creerIngredient('chocolat noir');
 
     const recetteA = await request(app.getHttpServer())
       .post('/recettes')
@@ -200,7 +233,7 @@ describe('Recettes (e2e)', () => {
         titre: 'Moelleux',
         description: 'Gâteau au chocolat',
         categorieIds: [categorie1.id],
-        ingredients: [{ nom: 'farine', texteBrut: '100 g' }],
+        ingredients: [{ ingredientId: farine.id, texteBrut: '100 g' }],
       })
       .expect(201);
     await request(app.getHttpServer())
@@ -209,7 +242,7 @@ describe('Recettes (e2e)', () => {
       .send({
         titre: 'Tarte',
         categorieIds: [categorie2.id],
-        ingredients: [{ nom: 'chocolat noir', texteBrut: '50 g' }],
+        ingredients: [{ ingredientId: chocolatNoir.id, texteBrut: '50 g' }],
       })
       .expect(201);
 
@@ -217,7 +250,12 @@ describe('Recettes (e2e)', () => {
       .get('/recettes')
       .set(entetesAuth())
       .expect(200);
-    expect(liste.body).toMatchObject({ total: 2, page: 1, limit: 20, totalPages: 1 });
+    expect(liste.body).toMatchObject({
+      total: 2,
+      page: 1,
+      limit: 20,
+      totalPages: 1,
+    });
     expect(liste.body.items).toHaveLength(2);
     expect(liste.body.items[0]).not.toHaveProperty('ingredients');
     expect(liste.body.items[0]).not.toHaveProperty('etapes');
@@ -235,9 +273,9 @@ describe('Recettes (e2e)', () => {
       .set(entetesAuth())
       .expect(200);
     expect(parDescription.body.total).toBe(2);
-    expect(parDescription.body.items.map((x: { id: number }) => x.id)).toContain(
-      recetteA.body.id,
-    );
+    expect(
+      parDescription.body.items.map((x: { id: number }) => x.id),
+    ).toContain(recetteA.body.id);
 
     const parIngredient = await request(app.getHttpServer())
       .get('/recettes?recherche=noir')
@@ -250,7 +288,12 @@ describe('Recettes (e2e)', () => {
       .get('/recettes?page=2&limit=1')
       .set(entetesAuth())
       .expect(200);
-    expect(page2.body).toMatchObject({ total: 2, page: 2, limit: 1, totalPages: 2 });
+    expect(page2.body).toMatchObject({
+      total: 2,
+      page: 2,
+      limit: 1,
+      totalPages: 2,
+    });
     expect(page2.body.items).toHaveLength(1);
 
     await request(app.getHttpServer())
@@ -265,6 +308,8 @@ describe('Recettes (e2e)', () => {
 
   it('modifie partiellement et remplace les collections', async () => {
     const categorie = await creerCategorie('Desserts');
+    const ancien = await creerIngredient('Ancien');
+    const nouveau = await creerIngredient('Nouveau');
     const creation = await request(app.getHttpServer())
       .post('/recettes')
       .set(entetesAuth())
@@ -272,7 +317,7 @@ describe('Recettes (e2e)', () => {
         titre: 'Tarte',
         description: 'Ancienne description',
         categorieIds: [categorie.id],
-        ingredients: [{ nom: 'Ancien', texteBrut: '1' }],
+        ingredients: [{ ingredientId: ancien.id, texteBrut: '1' }],
       })
       .expect(201);
 
@@ -281,13 +326,18 @@ describe('Recettes (e2e)', () => {
       .set(entetesAuth())
       .send({
         description: null,
-        ingredients: [{ nom: 'Nouveau', texteBrut: '1 c. à s. de nouveau' }],
+        ingredients: [
+          { ingredientId: nouveau.id, texteBrut: '1 c. à s. de nouveau' },
+        ],
         categorieIds: [],
       })
       .expect(200);
     expect(patch.body.description).toBeNull();
     expect(patch.body.ingredients).toHaveLength(1);
-    expect(patch.body.ingredients[0].nom).toBe('Nouveau');
+    expect(patch.body.ingredients[0]).toMatchObject({
+      ingredientId: nouveau.id,
+      nom: 'Nouveau',
+    });
     expect(patch.body.categories).toEqual([]);
 
     const patchTitre = await request(app.getHttpServer())
@@ -312,7 +362,11 @@ describe('Recettes (e2e)', () => {
       .expect(200);
     expect(patchNull.body.categories).toEqual([]);
 
-    for (const corps of [{ titre: null }, { slug: null }, { ingredients: null }]) {
+    for (const corps of [
+      { titre: null },
+      { slug: null },
+      { ingredients: null },
+    ]) {
       await request(app.getHttpServer())
         .patch(`/recettes/${creation.body.id}`)
         .set(entetesAuth())

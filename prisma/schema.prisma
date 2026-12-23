@@ -24,7 +24,7 @@ model Recette {
   sourceId            Int?              @map("source_id")
   source              Source?           @relation(fields: [sourceId], references: [id], onDelete: SetNull)
   categories          RecetteCategorie[]
-  ingredients         Ingredient[]
+  ingredients         RecetteIngredient[]
   etapes              Etape[]
   variantes           Variante[]
   createdAt           DateTime          @default(now()) @map("created_at")
@@ -35,18 +35,29 @@ model Recette {
 }
 
 model Ingredient {
-  id        Int      @id @default(autoincrement())
-  recetteId Int      @map("recette_id")
-  recette   Recette  @relation(fields: [recetteId], references: [id], onDelete: Cascade)
-  ordre     Int
-  section   String?  @db.VarChar(120)
-  quantite  Decimal? @db.Decimal(10, 2)
-  unite     String?  @db.VarChar(50)
-  nom       String   @db.VarChar(255)
-  texteBrut String   @map("texte_brut") @db.Text
-  deletedAt DateTime? @map("deleted_at")
+  id        Int                 @id @default(autoincrement())
+  nom       String              @unique @db.VarChar(255)
+  deletedAt DateTime?           @map("deleted_at")
+  recettes  RecetteIngredient[]
+
+  @@map("ingredients")
+}
+
+model RecetteIngredient {
+  id           Int        @id @default(autoincrement())
+  recetteId    Int        @map("recette_id")
+  recette      Recette    @relation(fields: [recetteId], references: [id], onDelete: Cascade)
+  ingredientId Int        @map("ingredient_id")
+  ingredient   Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Restrict)
+  ordre        Int
+  section      String?    @db.VarChar(120)
+  quantite     Decimal?   @db.Decimal(10, 2)
+  unite        String?    @db.VarChar(50)
+  texteBrut    String     @map("texte_brut") @db.Text
+  deletedAt    DateTime?  @map("deleted_at")
 
   @@index([recetteId])
+  @@index([ingredientId])
   @@map("recette_ingredients")
 }
 

@@ -37,11 +37,11 @@ export class IngredientDto {
   @MaxLength(50)
   unite?: string | null;
 
-  @ApiProperty({ maxLength: 255 })
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(255)
-  nom: string;
+  @ApiProperty({ type: Number, minimum: 1 })
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  ingredientId: number;
 
   @ApiProperty()
   @IsString()

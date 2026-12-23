@@ -22,7 +22,7 @@
     "prepare": "husky",
     "postinstall": "prisma generate",
     "check": "npm run lint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit --incremental false"
   },
   "dependencies": {
     "@nestjs/common": "^12.4.0",

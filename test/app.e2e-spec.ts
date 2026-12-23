@@ -66,7 +66,12 @@ describe('Application (e2e)', () => {
   });
 
   it('protège les routes API sans JWT', async () => {
-    for (const route of ['/recettes', '/categories', '/sources']) {
+    for (const route of [
+      '/recettes',
+      '/categories',
+      '/ingredients',
+      '/sources',
+    ]) {
       await request(app.getHttpServer()).get(route).expect(401);
     }
     await request(app.getHttpServer()).post('/photos').expect(401);

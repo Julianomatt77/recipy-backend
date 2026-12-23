@@ -11,7 +11,14 @@ import type {
 
 export const includeResume = {
   source: {
-    select: { id: true, type: true, nom: true, url: true, page: true, credit: true },
+    select: {
+      id: true,
+      type: true,
+      nom: true,
+      url: true,
+      page: true,
+      credit: true,
+    },
   },
   categories: {
     where: { deletedAt: null, categorie: { deletedAt: null } },
@@ -21,7 +28,11 @@ export const includeResume = {
 
 export const includeDetail = {
   ...includeResume,
-  ingredients: { where: { deletedAt: null }, orderBy: { ordre: 'asc' } },
+  ingredients: {
+    where: { deletedAt: null, ingredient: { deletedAt: null } },
+    include: { ingredient: { select: { id: true, nom: true } } },
+    orderBy: { ordre: 'asc' },
+  },
   etapes: { where: { deletedAt: null }, orderBy: { ordre: 'asc' } },
   variantes: { where: { deletedAt: null }, orderBy: { id: 'asc' } },
 } satisfies Prisma.RecetteInclude;
@@ -55,7 +66,9 @@ function versCategories(
     .sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
 }
 
-export function versRecetteResume(recette: RecetteResumeSource): RecetteResumeDto {
+export function versRecetteResume(
+  recette: RecetteResumeSource,
+): RecetteResumeDto {
   return {
     id: recette.id,
     slug: recette.slug,
@@ -78,14 +91,17 @@ export function versRecetteResume(recette: RecetteResumeSource): RecetteResumeDt
   };
 }
 
-export function versRecetteDetail(recette: RecetteDetailSource): RecetteDetailDto {
+export function versRecetteDetail(
+  recette: RecetteDetailSource,
+): RecetteDetailDto {
   const ingredients: IngredientReponseDto[] = recette.ingredients.map((x) => ({
     id: x.id,
+    ingredientId: x.ingredientId,
     ordre: x.ordre,
     section: x.section,
     quantite: x.quantite === null ? null : Number(x.quantite),
     unite: x.unite,
-    nom: x.nom,
+    nom: x.ingredient.nom,
     texteBrut: x.texteBrut,
   }));
   const etapes: EtapeReponseDto[] = recette.etapes.map((x) => ({

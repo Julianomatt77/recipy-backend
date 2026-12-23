@@ -9,10 +9,7 @@ const pipe = new ValidationPipe({
   transform: true,
 });
 
-function valider<T>(
-  valeur: unknown,
-  metatype: new () => T,
-): Promise<T> {
+function valider<T>(valeur: unknown, metatype: new () => T): Promise<T> {
   return pipe.transform(valeur, { type: 'body', metatype }) as Promise<T>;
 }
 
@@ -25,9 +22,9 @@ describe('DTOs Recettes', () => {
 
     it('rejette les titres absents, vides ou null', async () => {
       for (const corps of [{}, { titre: '' }, { titre: null }]) {
-        await expect(
-          valider(corps, CreerRecetteDto),
-        ).rejects.toBeInstanceOf(BadRequestException);
+        await expect(valider(corps, CreerRecetteDto)).rejects.toBeInstanceOf(
+          BadRequestException,
+        );
       }
     });
 
@@ -79,17 +76,17 @@ describe('DTOs Recettes', () => {
         valider(
           {
             titre: 'Tarte',
-            ingredients: [{ nom: 'Sel', texteBrut: '1 pincée' }],
+            ingredients: [{ ingredientId: 1, texteBrut: '1 pincée' }],
           },
           CreerRecetteDto,
         ),
-      ).resolves.toMatchObject({ ingredients: [{ nom: 'Sel' }] });
+      ).resolves.toMatchObject({ ingredients: [{ ingredientId: 1 }] });
       await expect(
         valider(
           {
             titre: 'Tarte',
             ingredients: [
-              { nom: 'Sel', texteBrut: '1 pincée', quantite: -1 },
+              { ingredientId: 1, texteBrut: '1 pincée', quantite: -1 },
             ],
           },
           CreerRecetteDto,
@@ -100,12 +97,24 @@ describe('DTOs Recettes', () => {
       ).rejects.toBeInstanceOf(BadRequestException);
       await expect(
         valider(
-          { titre: 'Tarte', ingredients: [{ nom: '', texteBrut: '' }] },
+          { titre: 'Tarte', ingredients: [{ ingredientId: 0, texteBrut: '' }] },
           CreerRecetteDto,
         ),
       ).rejects.toBeInstanceOf(BadRequestException);
       await expect(
-        valider({ titre: 'Tarte', etapes: [{ section: 'Cuisson' }] }, CreerRecetteDto),
+        valider(
+          {
+            titre: 'Tarte',
+            ingredients: [{ nom: 'Sel', texteBrut: '1 pincée' }],
+          },
+          CreerRecetteDto,
+        ),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      await expect(
+        valider(
+          { titre: 'Tarte', etapes: [{ section: 'Cuisson' }] },
+          CreerRecetteDto,
+        ),
       ).rejects.toBeInstanceOf(BadRequestException);
       await expect(
         valider(
@@ -129,7 +138,7 @@ describe('DTOs Recettes', () => {
         valider(
           {
             titre: 'Tarte',
-            ingredients: [{ nom: 'Sel', texteBrut: '1 pincée', ordre: 0 }],
+            ingredients: [{ ingredientId: 1, texteBrut: '1 pincée', ordre: 0 }],
           },
           CreerRecetteDto,
         ),
@@ -188,14 +197,10 @@ describe('DTOs Recettes', () => {
     });
 
     it('rejette les valeurs invalides', async () => {
-      for (const corps of [
-        { page: '0' },
-        { limit: '101' },
-        { page: 'abc' },
-      ]) {
-        await expect(
-          valider(corps, ListerRecettesDto),
-        ).rejects.toBeInstanceOf(BadRequestException);
+      for (const corps of [{ page: '0' }, { limit: '101' }, { page: 'abc' }]) {
+        await expect(valider(corps, ListerRecettesDto)).rejects.toBeInstanceOf(
+          BadRequestException,
+        );
       }
     });
 

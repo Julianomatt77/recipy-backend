@@ -42,7 +42,10 @@ export class RecettesService {
         { description: { contains: recherche } },
         {
           ingredients: {
-            some: { deletedAt: null, nom: { contains: recherche } },
+            some: {
+              deletedAt: null,
+              ingredient: { deletedAt: null, nom: { contains: recherche } },
+            },
           },
         },
       ];
@@ -101,7 +104,11 @@ export class RecettesService {
 
   async creer(dto: CreerRecetteDto): Promise<RecetteDetailDto> {
     const slug = dto.slug ?? genererSlug(dto.titre);
-    await this.verifierReferences(dto.sourceId, dto.categorieIds);
+    await this.verifierReferences(
+      dto.sourceId,
+      dto.categorieIds,
+      dto.ingredients?.map((x) => x.ingredientId),
+    );
 
     try {
       const recette = await this.prisma.recette.create({
@@ -126,11 +133,11 @@ export class RecettesService {
           },
           ingredients: {
             create: (dto.ingredients ?? []).map((x, index) => ({
+              ingredientId: x.ingredientId,
               ordre: x.ordre ?? index + 1,
               section: x.section ?? null,
               quantite: x.quantite ?? null,
               unite: x.unite ?? null,
-              nom: x.nom,
               texteBrut: x.texteBrut,
             })),
           },
@@ -169,7 +176,11 @@ export class RecettesService {
     if (!ancienne) {
       throw new NotFoundException('Recette introuvable');
     }
-    await this.verifierReferences(dto.sourceId, dto.categorieIds);
+    await this.verifierReferences(
+      dto.sourceId,
+      dto.categorieIds,
+      dto.ingredients?.map((x) => x.ingredientId),
+    );
 
     const data: Prisma.RecetteUncheckedUpdateInput = {
       ...(dto.titre !== undefined && { titre: dto.titre }),
@@ -179,7 +190,9 @@ export class RecettesService {
       ...(dto.tempsPreparationMin !== undefined && {
         tempsPreparationMin: dto.tempsPreparationMin,
       }),
-      ...(dto.tempsReposMin !== undefined && { tempsReposMin: dto.tempsReposMin }),
+      ...(dto.tempsReposMin !== undefined && {
+        tempsReposMin: dto.tempsReposMin,
+      }),
       ...(dto.tempsReposTexte !== undefined && {
         tempsReposTexte: dto.tempsReposTexte,
       }),
@@ -203,19 +216,19 @@ export class RecettesService {
         const maintenant = new Date();
 
         if (dto.ingredients !== undefined) {
-          await tx.ingredient.updateMany({
+          await tx.recetteIngredient.updateMany({
             where: { recetteId: id, deletedAt: null },
             data: { deletedAt: maintenant },
           });
           if (dto.ingredients.length > 0) {
-            await tx.ingredient.createMany({
+            await tx.recetteIngredient.createMany({
               data: dto.ingredients.map((x, index) => ({
                 recetteId: id,
+                ingredientId: x.ingredientId,
                 ordre: x.ordre ?? index + 1,
                 section: x.section ?? null,
                 quantite: x.quantite ?? null,
                 unite: x.unite ?? null,
-                nom: x.nom,
                 texteBrut: x.texteBrut,
               })),
             });
@@ -266,7 +279,9 @@ export class RecettesService {
             });
             if (existant) {
               await tx.recetteCategorie.update({
-                where: { recetteId_categorieId: { recetteId: id, categorieId } },
+                where: {
+                  recetteId_categorieId: { recetteId: id, categorieId },
+                },
                 data: { deletedAt: null },
               });
             } else {
@@ -306,7 +321,7 @@ export class RecettesService {
     }
     const maintenant = new Date();
     await this.prisma.$transaction([
-      this.prisma.ingredient.updateMany({
+      this.prisma.recetteIngredient.updateMany({
         where: { recetteId: id, deletedAt: null },
         data: { deletedAt: maintenant },
       }),
@@ -333,6 +348,7 @@ export class RecettesService {
   private async verifierReferences(
     sourceId: number | null | undefined,
     categorieIds: number[] | null | undefined,
+    ingredientIds?: number[],
   ): Promise<void> {
     if (sourceId !== undefined && sourceId !== null) {
       const source = await this.prisma.source.findFirst({
@@ -345,19 +361,31 @@ export class RecettesService {
     }
     if (categorieIds !== undefined && categorieIds !== null) {
       const ids = [...new Set(categorieIds)];
-      const categories = await this.prisma.categorie.findMany({
-        where: { id: { in: ids }, deletedAt: null },
-        select: { id: true },
-      });
-      if (categories.length !== ids.length) {
-        throw new BadRequestException('Catégorie introuvable');
+      if (ids.length > 0) {
+        const categories = await this.prisma.categorie.findMany({
+          where: { id: { in: ids }, deletedAt: null },
+          select: { id: true },
+        });
+        if (categories.length !== ids.length) {
+          throw new BadRequestException('Catégorie introuvable');
+        }
+      }
+    }
+    if (ingredientIds !== undefined) {
+      const ids = [...new Set(ingredientIds)];
+      if (ids.length > 0) {
+        const ingredients = await this.prisma.ingredient.findMany({
+          where: { id: { in: ids }, deletedAt: null },
+          select: { id: true },
+        });
+        if (ingredients.length !== ids.length) {
+          throw new BadRequestException('Ingrédient introuvable');
+        }
       }
     }
   }
 
-  private async nettoyerPhotoSiOrpheline(
-    photo: string | null,
-  ): Promise<void> {
+  private async nettoyerPhotoSiOrpheline(photo: string | null): Promise<void> {
     if (!photo || !photo.startsWith('/uploads/')) return;
     const references = await this.prisma.recette.count({
       where: { photo, deletedAt: null },
