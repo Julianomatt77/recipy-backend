@@ -50,6 +50,7 @@ export function entetesAuth(): { Authorization: string } {
 export async function viderBase(prisma: PrismaService): Promise<void> {
   await prisma.recetteCategorie.deleteMany();
   await prisma.recetteIngredient.deleteMany();
+  await prisma.etapePhoto.deleteMany();
   await prisma.etape.deleteMany();
   await prisma.variante.deleteMany();
   await prisma.recette.deleteMany();
