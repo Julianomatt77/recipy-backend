@@ -57,9 +57,15 @@ Les étapes exposent leurs photos actives dans l’ordre. Le remplacement et la 
 
 ### Task 3 — Parseur PDF/XML
 
-- [ ] Écrire les tests de regroupement, quantités, liens et XML.
-- [ ] Implémenter `scripts/lib/import-parser.ts` et l’extraction Poppler.
-- [ ] Vérifier les tests du parseur.
+- [x] Écrire les tests de regroupement, quantités, liens et XML.
+- [x] Implémenter `scripts/lib/import-parser.ts` et l’extraction Poppler.
+- [x] Vérifier les tests du parseur.
+
+#### Revue de la Task 3
+
+Regroupement par stem, slugs des homonymes, quantités et association des images par coordonnées validés. La blanquette réelle fournit cinq photos réparties sur les quatre étapes numérotées. Tests ciblés avec Poppler réussis, ainsi que lint, typecheck, build et 57 tests unitaires. Le test PDF réel est optionnel dans la suite courante.
+
+La résolution des imports `.js` vers les sources `.ts` fonctionne sous Vitest. Node 24 exige une compilation dédiée ou une autre stratégie d’exécution, à traiter à l’étape 1 de la Task 4.
 
 ### Task 4 — CLI d’import
 
