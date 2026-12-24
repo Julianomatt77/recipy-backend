@@ -69,9 +69,15 @@ La résolution des imports `.js` vers les sources `.ts` fonctionne sous Vitest. 
 
 ### Task 4 — CLI d’import
 
-- [ ] Vérifier l’exécution TypeScript avec Node 24.
-- [ ] Implémenter la CLI, les transactions et la gestion des photos.
-- [ ] Tester à blanc sur les deux recettes ciblées par le plan.
-- [ ] Exécuter lint, typecheck, tests et build, puis documenter la revue.
+- [x] Vérifier l’exécution TypeScript avec Node 24.
+- [x] Implémenter la CLI, les transactions et la gestion des photos.
+- [x] Tester à blanc sur les deux recettes ciblées par le plan.
+- [x] Exécuter lint, typecheck, tests et build, puis documenter la revue.
+
+#### Revue de la Task 4
+
+Compilation dédiée via `npm run build:import` et commande `npm run import:recettes`. Les essais à blanc ont validé la blanquette (4 personnes, 5 photos) et les accras (4 personnes, aucune photo, slug désambiguïsé). Les tests de persistance couvrent les transactions, le remplacement des relations et le cache après commit avec Prisma simulé. Lint, typecheck, build et 65 tests unitaires réussis. Aucun import réel ni import global effectué.
 
 Ne pas lancer d’import global.
+
+La Task 4 utilise une compilation TypeScript dédiée pour les imports ESM et le client Prisma. Les essais sont limités aux deux recettes du plan.

@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "./dist-import",
+    "types": ["node"],
+    "declaration": false,
+    "sourceMap": false,
+    "incremental": false
+  },
+  "files": ["scripts/import-recettes.ts"],
+  "include": [],
+  "exclude": ["node_modules", "dist", "dist-import", "**/*.spec.ts"]
+}

@@ -5,6 +5,7 @@
 
 # compiled output
 /dist
+/dist-import
 /tmp
 /out-tsc
 /*.tsbuildinfo

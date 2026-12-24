@@ -13,6 +13,8 @@
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main",
+    "build:import": "tsc -p tsconfig.import.json",
+    "import:recettes": "npm run build:import && node dist-import/scripts/import-recettes.js",
     "lint": "oxlint src/ test/",
     "test": "vitest run",
     "test:watch": "vitest",
