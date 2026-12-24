@@ -80,4 +80,11 @@ Compilation dédiée via `npm run build:import` et commande `npm run import:rece
 
 Ne pas lancer d’import global.
 
+### Conversion des photos importées en WebP
+
+- [x] Convertir les images extraites avant stockage et calculer leur empreinte sur le WebP.
+- [x] Vérifier les tests et l’extraction à blanc ciblée.
+
+Revue — Conversion avec `cwebp` à qualité 85. Les cinq photos de la blanquette ont été converties à blanc. Typecheck, build et 65 tests réussis, dont la vérification du format WebP et de la déduplication.
+
 La Task 4 utilise une compilation TypeScript dédiée pour les imports ESM et le client Prisma. Les essais sont limités aux deux recettes du plan.

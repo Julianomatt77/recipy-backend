@@ -55,6 +55,10 @@ async function main(): Promise<void> {
         const recette = await extrairePdf(groupe.cheminPdf, dossier);
         const chemins = recette.etapes.flatMap((etape) => etape.photos);
         if (options.dryRun) {
+          const urls = new Map<string, string>();
+          for (const chemin of new Set(chemins)) {
+            urls.set(chemin, await urlPhoto(chemin));
+          }
           const derniere = chemins.at(-1);
           console.log(
             JSON.stringify(
@@ -72,7 +76,7 @@ async function main(): Promise<void> {
                   section: etape.section,
                   nombrePhotos: etape.photos.length,
                 })),
-                photoPrincipale: derniere ? await urlPhoto(derniere) : null,
+                photoPrincipale: derniere ? urls.get(derniere) : null,
               },
               null,
               2,

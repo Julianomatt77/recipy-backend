@@ -1,5 +1,6 @@
+import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, stat, writeFile } from 'node:fs/promises';
 import { basename, join, relative, resolve } from 'node:path';
 import type { FichierPdf } from './import-parser.js';
 
@@ -103,8 +104,8 @@ export async function stockerPhotos(
   const urls = new Map<string, string>();
   if (chemins.length) await mkdir(dossier, { recursive: true });
   for (const chemin of new Set(chemins)) {
-    const contenu = await readFile(chemin);
-    const nom = `${createHash('sha256').update(contenu).digest('hex')}.jpg`;
+    const contenu = await convertirWebp(chemin);
+    const nom = nomPhotoWebp(contenu);
     try {
       await writeFile(join(dossier, nom), contenu, { flag: 'wx' });
     } catch (error) {
@@ -116,6 +117,23 @@ export async function stockerPhotos(
 }
 
 export async function urlPhoto(chemin: string): Promise<string> {
-  const contenu = await readFile(chemin);
-  return `/uploads/${createHash('sha256').update(contenu).digest('hex')}.jpg`;
+  return `/uploads/${nomPhotoWebp(await convertirWebp(chemin))}`;
+}
+
+function nomPhotoWebp(contenu: Buffer): string {
+  return `${createHash('sha256').update(contenu).digest('hex')}.webp`;
+}
+
+function convertirWebp(chemin: string): Promise<Buffer> {
+  return new Promise((resolve, reject) => {
+    execFile(
+      'cwebp',
+      ['-quiet', '-q', '85', chemin, '-o', '-'],
+      { encoding: 'buffer', maxBuffer: 128 * 1024 * 1024 },
+      (error, stdout) => {
+        if (error) reject(error);
+        else resolve(stdout);
+      },
+    );
+  });
 }
