@@ -146,6 +146,12 @@ export class RecettesService {
               ordre: x.ordre ?? index + 1,
               section: x.section ?? null,
               instruction: x.instruction,
+              photos: {
+                create: (x.photos ?? []).map((url, photoIndex) => ({
+                  ordre: photoIndex + 1,
+                  url,
+                })),
+              },
             })),
           },
           variantes: {
@@ -181,6 +187,9 @@ export class RecettesService {
       dto.categorieIds,
       dto.ingredients?.map((x) => x.ingredientId),
     );
+
+    const anciennesPhotos =
+      dto.etapes !== undefined ? await this.listerPhotosEtapes(id) : [];
 
     const data: Prisma.RecetteUncheckedUpdateInput = {
       ...(dto.titre !== undefined && { titre: dto.titre }),
@@ -236,18 +245,28 @@ export class RecettesService {
         }
 
         if (dto.etapes !== undefined) {
+          await tx.etapePhoto.updateMany({
+            where: { etape: { recetteId: id }, deletedAt: null },
+            data: { deletedAt: maintenant },
+          });
           await tx.etape.updateMany({
             where: { recetteId: id, deletedAt: null },
             data: { deletedAt: maintenant },
           });
-          if (dto.etapes.length > 0) {
-            await tx.etape.createMany({
-              data: dto.etapes.map((x, index) => ({
+          for (const [index, x] of dto.etapes.entries()) {
+            await tx.etape.create({
+              data: {
                 recetteId: id,
                 ordre: x.ordre ?? index + 1,
                 section: x.section ?? null,
                 instruction: x.instruction,
-              })),
+                photos: {
+                  create: (x.photos ?? []).map((url, photoIndex) => ({
+                    ordre: photoIndex + 1,
+                    url,
+                  })),
+                },
+              },
             });
           }
         }
@@ -309,6 +328,9 @@ export class RecettesService {
     ) {
       await this.nettoyerPhotoSiOrpheline(ancienne.photo);
     }
+    for (const photo of new Set(anciennesPhotos)) {
+      await this.nettoyerPhotoSiOrpheline(photo);
+    }
     return this.trouver(id);
   }
 
@@ -320,6 +342,7 @@ export class RecettesService {
       throw new NotFoundException('Recette introuvable');
     }
     const maintenant = new Date();
+    const photosEtapes = await this.listerPhotosEtapes(id);
     await this.prisma.$transaction([
       this.prisma.recetteIngredient.updateMany({
         where: { recetteId: id, deletedAt: null },
@@ -327,6 +350,10 @@ export class RecettesService {
       }),
       this.prisma.etape.updateMany({
         where: { recetteId: id, deletedAt: null },
+        data: { deletedAt: maintenant },
+      }),
+      this.prisma.etapePhoto.updateMany({
+        where: { etape: { recetteId: id }, deletedAt: null },
         data: { deletedAt: maintenant },
       }),
       this.prisma.variante.updateMany({
@@ -343,6 +370,17 @@ export class RecettesService {
       }),
     ]);
     await this.nettoyerPhotoSiOrpheline(recette.photo);
+    for (const photo of new Set(photosEtapes)) {
+      await this.nettoyerPhotoSiOrpheline(photo);
+    }
+  }
+
+  private async listerPhotosEtapes(id: number): Promise<string[]> {
+    const photos = await this.prisma.etapePhoto.findMany({
+      where: { etape: { recetteId: id }, deletedAt: null },
+      select: { url: true },
+    });
+    return photos.map((photo) => photo.url);
   }
 
   private async verifierReferences(
@@ -387,10 +425,11 @@ export class RecettesService {
 
   private async nettoyerPhotoSiOrpheline(photo: string | null): Promise<void> {
     if (!photo || !photo.startsWith('/uploads/')) return;
-    const references = await this.prisma.recette.count({
-      where: { photo, deletedAt: null },
-    });
-    if (references > 0) return;
+    const [recettes, etapes] = await Promise.all([
+      this.prisma.recette.count({ where: { photo, deletedAt: null } }),
+      this.prisma.etapePhoto.count({ where: { url: photo, deletedAt: null } }),
+    ]);
+    if (recettes + etapes > 0) return;
 
     const dossier = resolve(resoudreDossierUploads(this.config));
     const chemin = resolve(dossier, basename(photo));

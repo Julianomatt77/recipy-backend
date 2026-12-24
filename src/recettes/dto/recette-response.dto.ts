@@ -28,6 +28,17 @@ export class IngredientReponseDto {
   texteBrut: string | null;
 }
 
+export class EtapePhotoReponseDto {
+  @ApiProperty()
+  id: number;
+
+  @ApiProperty()
+  ordre: number;
+
+  @ApiProperty()
+  url: string;
+}
+
 export class EtapeReponseDto {
   @ApiProperty()
   id: number;
@@ -40,6 +51,9 @@ export class EtapeReponseDto {
 
   @ApiProperty()
   instruction: string;
+
+  @ApiProperty({ type: [EtapePhotoReponseDto] })
+  photos: EtapePhotoReponseDto[];
 }
 
 export class VarianteReponseDto {

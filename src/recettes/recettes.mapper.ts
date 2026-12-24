@@ -33,7 +33,13 @@ export const includeDetail = {
     include: { ingredient: { select: { id: true, nom: true } } },
     orderBy: { ordre: 'asc' },
   },
-  etapes: { where: { deletedAt: null }, orderBy: { ordre: 'asc' } },
+  etapes: {
+    where: { deletedAt: null },
+    orderBy: { ordre: 'asc' },
+    include: {
+      photos: { where: { deletedAt: null }, orderBy: { ordre: 'asc' } },
+    },
+  },
   variantes: { where: { deletedAt: null }, orderBy: { id: 'asc' } },
 } satisfies Prisma.RecetteInclude;
 
@@ -109,6 +115,7 @@ export function versRecetteDetail(
     ordre: x.ordre,
     section: x.section,
     instruction: x.instruction,
+    photos: x.photos.map((p) => ({ id: p.id, ordre: p.ordre, url: p.url })),
   }));
   const variantes: VarianteReponseDto[] = recette.variantes.map((x) => ({
     id: x.id,

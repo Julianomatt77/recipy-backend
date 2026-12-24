@@ -15,6 +15,29 @@ function valider<T>(valeur: unknown, metatype: new () => T): Promise<T> {
 
 describe('DTOs Recettes', () => {
   describe('CreerRecetteDto', () => {
+    it('valide les listes de photos des étapes', async () => {
+      for (const etape of [
+        { instruction: 'Cuire' },
+        { instruction: 'Cuire', photos: ['/uploads/a.jpg', '/uploads/b.jpg'] },
+      ]) {
+        await expect(
+          valider({ titre: 'Tarte', etapes: [etape] }, CreerRecetteDto),
+        ).resolves.toBeDefined();
+      }
+      for (const photos of [
+        null,
+        [''],
+        ['http://externe/a.jpg'],
+        ['/uploads/../secret.jpg'],
+      ]) {
+        await expect(
+          valider(
+            { titre: 'Tarte', etapes: [{ instruction: 'Cuire', photos }] },
+            CreerRecetteDto,
+          ),
+        ).rejects.toBeInstanceOf(BadRequestException);
+      }
+    });
     it('accepte une recette minimale', async () => {
       const dto = await valider({ titre: 'Tarte' }, CreerRecetteDto);
       expect(dto.titre).toBe('Tarte');

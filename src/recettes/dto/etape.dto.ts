@@ -1,9 +1,11 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
+  IsArray,
   IsInt,
   IsNotEmpty,
   IsString,
+  Matches,
   MaxLength,
   Min,
   ValidateIf,
@@ -27,4 +29,12 @@ export class EtapeDto {
   @IsString()
   @IsNotEmpty()
   instruction: string;
+
+  @ApiPropertyOptional({ type: [String], example: ['/uploads/etape.jpg'] })
+  @ValidateIf((_, value) => value !== undefined)
+  @IsArray()
+  @IsString({ each: true })
+  @Matches(/^\/uploads\/[A-Za-z0-9._-]+$/, { each: true })
+  @MaxLength(500, { each: true })
+  photos?: string[];
 }

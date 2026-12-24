@@ -445,6 +445,77 @@ describe('Recettes (e2e)', () => {
     expect(supprimee?.deletedAt).toBeInstanceOf(Date);
   });
 
+  it('ordonne et nettoie les photos d’étapes encore ou non référencées', async () => {
+    for (const nom of ['partage-etape.jpg', 'etape-seule.jpg', 'autre.jpg']) {
+      writeFileSync(join(dossierUploads, nom), 'photo');
+    }
+    const creation = await request(app.getHttpServer())
+      .post('/recettes')
+      .set(entetesAuth())
+      .send({
+        titre: 'Photos étapes',
+        photo: '/uploads/partage-etape.jpg',
+        etapes: [
+          {
+            instruction: 'Cuire',
+            photos: ['/uploads/partage-etape.jpg', '/uploads/etape-seule.jpg'],
+          },
+        ],
+      })
+      .expect(201);
+    expect(creation.body.etapes[0].photos).toMatchObject([
+      { ordre: 1, url: '/uploads/partage-etape.jpg' },
+      { ordre: 2, url: '/uploads/etape-seule.jpg' },
+    ]);
+
+    await request(app.getHttpServer())
+      .patch(`/recettes/${creation.body.id}`)
+      .set(entetesAuth())
+      .send({ etapes: [{ instruction: 'Servir' }] })
+      .expect(200);
+    expect(existsSync(join(dossierUploads, 'etape-seule.jpg'))).toBe(false);
+    expect(existsSync(join(dossierUploads, 'partage-etape.jpg'))).toBe(true);
+
+    await request(app.getHttpServer())
+      .patch(`/recettes/${creation.body.id}`)
+      .set(entetesAuth())
+      .send({ photo: null })
+      .expect(200);
+    expect(existsSync(join(dossierUploads, 'partage-etape.jpg'))).toBe(false);
+
+    const premiere = await request(app.getHttpServer())
+      .post('/recettes')
+      .set(entetesAuth())
+      .send({
+        titre: 'Première étape',
+        etapes: [{ instruction: 'Cuire', photos: ['/uploads/autre.jpg'] }],
+      })
+      .expect(201);
+    const seconde = await request(app.getHttpServer())
+      .post('/recettes')
+      .set(entetesAuth())
+      .send({
+        titre: 'Deuxième étape',
+        etapes: [{ instruction: 'Cuire', photos: ['/uploads/autre.jpg'] }],
+      })
+      .expect(201);
+    await request(app.getHttpServer())
+      .delete(`/recettes/${premiere.body.id}`)
+      .set(entetesAuth())
+      .expect(204);
+    expect(existsSync(join(dossierUploads, 'autre.jpg'))).toBe(true);
+    expect(
+      await prisma.etapePhoto.findFirst({
+        where: { etapeId: premiere.body.etapes[0].id },
+      }),
+    ).toMatchObject({ deletedAt: expect.any(Date) });
+    await request(app.getHttpServer())
+      .delete(`/recettes/${seconde.body.id}`)
+      .set(entetesAuth())
+      .expect(204);
+    expect(existsSync(join(dossierUploads, 'autre.jpg'))).toBe(false);
+  });
+
   it('exige un JWT', async () => {
     await request(app.getHttpServer()).get('/recettes').expect(401);
   });
